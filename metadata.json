@@ -1,0 +1,6 @@
+{
+  "name": "PIXERSHOP | پیکسرشاپ",
+  "description": "فروشگاه اینترنتی تجهیزات و لوازم جانبی گیمینگ پیکسرشاپ با همگام‌سازی ابری Firebase، احراز هویت امن، مدیریت سفارش و پنل مدیریت",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

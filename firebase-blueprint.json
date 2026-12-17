@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A gaming product in the PIXERSHOP catalog.",
+      "type": "object",
+      "properties": {
+        "legacyId": { "type": "number", "description": "Optional legacy numeric ID from v13 for backward-compatible deep links" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160, "description": "Product display name" },
+        "cat": { "type": "string", "maxLength": 80, "description": "Product category" },
+        "icon": { "type": "string", "maxLength": 16, "description": "Fallback emoji icon" },
+        "desc": { "type": "string", "maxLength": 2000, "description": "Product description" },
+        "price": { "type": "integer", "description": "Current active/discounted selling price in Tomans" },
+        "originalPrice": { "type": "integer", "description": "Original base price before discount in Tomans" },
+        "oldPrice": { "type": "integer", "description": "Strikethrough old price when discounted" },
+        "saleEnd": { "type": "integer", "description": "Unix timestamp ms when timed flash sale expires (0 if permanent/none)" },
+        "stock": { "type": "integer", "description": "Available inventory quantity (must remain >= 0)" },
+        "imgs": { "type": "array", "description": "Up to 4 Firebase Storage HTTPS download URLs" },
+        "video": { "type": "string", "maxLength": 1000, "description": "Optional Firebase Storage HTTPS video URL" },
+        "vars": { "type": "array", "description": "Up to 20 color or model variants" },
+        "model": { "type": "string", "enum": ["auto", "headset", "earbuds", "mouse", "keyboard", "box", "none"] },
+        "tag": { "type": "string", "maxLength": 30, "description": "Optional badge label (e.g. پرفروش, جدید)" },
+        "specs": { "type": "string", "maxLength": 3000, "description": "Technical specifications lines" },
+        "hidden": { "type": "boolean", "description": "Whether product is hidden from storefront" },
+        "ratingAvg": { "type": "number", "description": "Cached average rating 0-5" },
+        "reviewCount": { "type": "integer", "description": "Cached count of approved customer reviews" },
+        "lastOrderId": { "type": "string", "maxLength": 128, "description": "ID of last order that atomically decremented stock" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price", "originalPrice", "stock", "hidden", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "n": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "r": { "type": "integer" },
+        "t": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "n", "r", "t", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer profile and synced cart/wishlist.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "addr": { "type": "string", "maxLength": 500 },
+        "cart": { "type": "array", "description": "Synced cart lines (max 50)" },
+        "wish": { "type": "array", "description": "Synced wishlist product IDs (max 100)" },
+        "recent": { "type": "array", "description": "Recently viewed product IDs (max 20)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order created atomically with inventory decrement.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "pattern": "^09\\d{9}$", "maxLength": 15 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "note": { "type": "string", "maxLength": 400 },
+        "items": { "type": "array", "description": "Ordered line items (1..50)" },
+        "itemQuantities": { "type": "object", "description": "Map of productId -> total quantity ordered" },
+        "subtotal": { "type": "integer" },
+        "discount": { "type": "integer" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "shippingFee": { "type": "integer" },
+        "finalAmount": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["tg", "card"] },
+        "status": { "type": "string", "enum": ["new", "confirmed", "shipped", "delivered", "canceled"] },
+        "restocked": { "type": "boolean" },
+        "dateFa": { "type": "string", "maxLength": 64 },
+        "migratedFromLocal": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "customerId", "customerName", "phone", "address", "items", "itemQuantities", "subtotal", "discount", "shippingFee", "finalAmount", "paymentMethod", "status", "restocked", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global storefront configuration and theme/festival settings.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 120 },
+        "sub": { "type": "string", "maxLength": 240 },
+        "theme": { "type": "string", "enum": ["purple", "red", "green", "pink"] },
+        "hero": { "type": "string", "enum": ["all", "headset", "logo"] },
+        "tg": { "type": "string", "maxLength": 80 },
+        "rb": { "type": "string", "maxLength": 80 },
+        "ig": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "wa": { "type": "string", "maxLength": 30 },
+        "card": { "type": "string", "maxLength": 40 },
+        "cardOwner": { "type": "string", "maxLength": 80 },
+        "ship": { "type": "integer" },
+        "freeOver": { "type": "integer" },
+        "low": { "type": "integer" },
+        "about": { "type": "string", "maxLength": 3000 },
+        "faq": { "type": "string", "maxLength": 6000 },
+        "shipInfo": { "type": "string", "maxLength": 3000 },
+        "ann": { "type": "string", "maxLength": 1000 },
+        "layout": { "type": "array" },
+        "custom": { "type": "array" },
+        "menu": { "type": "array" },
+        "camp": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "theme", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Discount coupon code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["percent", "fixed"] },
+        "val": { "type": "integer" },
+        "on": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "type", "val", "on", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized store administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["admin", "superadmin"] },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "role", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Storefront or user-targeted notification.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "type": { "type": "string", "enum": ["promo", "order", "system"] },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUid", "title", "message", "type", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable product catalog; admin-managed, with atomic customer stock-decrement during order creation"
+    },
+    "/products/{productId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews for a product"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profiles, cart, wishlist, and recent views"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders isolated per customerId or visible to admins"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront settings and campaign festival config (document ID: store)"
+    },
+    "/coupons/{codeId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupons; exact get allowed for signed-in checkout, list/write restricted to admins"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin registry readable/writable only by admins"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Customer and broadcast notifications"
+    }
+  }
+}
